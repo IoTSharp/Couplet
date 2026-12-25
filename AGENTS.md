@@ -4,13 +4,13 @@
 
 ## 项目目标
 
-Couplet 是面向 Codex、Claude Code 等编码 Agent 的本地优先代码知识与上下文引擎。它以嵌入式 `SonnetDB.Core` 为唯一数据引擎，提供增量代码索引、原生属性图分析、混合检索、预算化上下文和 typed MCP。
+Couplet 是面向 Codex、Claude Code 等编码 Agent 的本地优先代码知识与上下文引擎。生产集成以独立 SonnetDB Server 为唯一数据引擎，提供增量代码索引、原生属性图分析、混合检索、预算化上下文和 typed MCP。Couplet 代码继续在本仓库维护，不能把 SonnetDB.Core 作为 GitCandy 的嵌入式数据库进程。
 
 当前真实状态以 [ROADMAP.md](ROADMAP.md) 为准。仓库和路线基线完成不代表任何产品能力已经实现。
 
 ## 强制架构边界
 
-1. 依赖方向只能是 `Couplet -> SonnetDB.Core`。不得让 SonnetDB 引用 Couplet，不得把代码领域 schema 或 MCP 产品合同下沉到 SonnetDB Core。
+1. 依赖方向只能是 `Couplet -> SonnetDB Server`。不得让 SonnetDB 引用 Couplet，不得把代码领域 schema 或 MCP 产品合同下沉到 SonnetDB Core。嵌入式 `Tsdb.Open` 只能保留为迁移期实现，不得作为 GitCandy 生产集成路径。
 2. SonnetDB 是唯一数据引擎。不得增加 SQLite、DuckDB、Neo4j、独立向量库、内存图真相源或另一套持久索引。
 3. 定义、引用、调用、继承、包含、依赖和测试关系必须使用 SonnetDB 原生属性图。禁止关系边表、应用层 BFS/DFS、加载全图后遍历或隐藏全量扫描兜底。
 4. 如果 SonnetDB 缺少正确性、恢复、访问路径或性能能力，必须登记 capability gap、回收到对应 SonnetDB 里程碑并阻塞 Couplet 阶段。允许 fail fast 或降低公开能力等级，不允许旁路。

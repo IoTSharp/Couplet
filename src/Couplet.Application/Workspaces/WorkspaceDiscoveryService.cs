@@ -883,7 +883,7 @@ public static class WorkspaceDiscoveryService
             : Path.Combine(Path.GetDirectoryName(linkPath)!, linkTarget);
         if (componentIndex + 1 < components.Length)
         {
-            targetPath = Path.Combine(targetPath, Path.Combine(components[(componentIndex + 1)..]));
+            targetPath = Path.Combine([targetPath, ..components[(componentIndex + 1)..]]);
         }
 
         return Path.GetFullPath(targetPath);

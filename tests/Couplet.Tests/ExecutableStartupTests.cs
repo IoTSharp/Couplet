@@ -68,7 +68,7 @@ public sealed class ExecutableStartupTests
 
         string[] events = output.ToString()
             .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => JsonDocument.Parse(line).RootElement.GetProperty("event").GetString()!)
+            .Select(line => JsonElement.Parse(line).GetProperty("event").GetString()!)
             .ToArray();
 
         Assert.Equal(["started", "stopped"], events);

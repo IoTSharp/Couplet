@@ -66,6 +66,11 @@ public static class CoupletRuntime
         if (component == ComponentKind.Cli && arguments.Count > 0)
         {
             string command = arguments[0].Trim().ToLowerInvariant();
+            if (command == "sonnetdb-server-probe")
+            {
+                return RunSonnetDbServerProbeAsync(arguments, output, error, cancellationToken);
+            }
+
             if (command is "workspace-scan" or "index-stage" or "c1-capacity")
             {
                 return RunIndexCommandAsync(command, arguments, output, error, cancellationToken);
@@ -137,6 +142,48 @@ public static class CoupletRuntime
         var reportService = new CapabilityReportService(probe);
         var runner = new ComponentRunner(reportService);
         return runner.RunAsync(component, arguments, input, output, error, cancellationToken);
+    }
+
+    private static async Task<int> RunSonnetDbServerProbeAsync(
+        IReadOnlyList<string> arguments,
+        TextWriter output,
+        TextWriter error,
+        CancellationToken cancellationToken)
+    {
+        string? connectionString = Option(arguments, "--connection")
+            ?? Environment.GetEnvironmentVariable("COUPLET_SONNETDB_CONNECTION");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            await error.WriteLineAsync(
+                "sonnetdb_server_connection_missing").ConfigureAwait(false);
+            return 2;
+        }
+
+        try
+        {
+            SonnetDbServerEndpoint endpoint = SonnetDbServerEndpoint.Parse(connectionString);
+            SonnetDbServerProbeResult result = await endpoint
+                .ProbeAsync(cancellationToken)
+                .ConfigureAwait(false);
+            await output.WriteLineAsync(
+                $"sonnetdb_server_ready={result.Ready};status_code={result.StatusCode};database={result.DatabaseName}")
+                .ConfigureAwait(false);
+            return result.Ready ? 0 : 1;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return 1;
+        }
+        catch (HttpRequestException)
+        {
+            await error.WriteLineAsync("sonnetdb_server_unreachable").ConfigureAwait(false);
+            return 1;
+        }
+        catch (InvalidOperationException exception)
+        {
+            await error.WriteLineAsync(exception.Message).ConfigureAwait(false);
+            return 2;
+        }
     }
 
     /// <summary>

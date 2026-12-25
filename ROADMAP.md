@@ -8,7 +8,7 @@
 |---|---|---|
 | GitHub 独立仓库 | ✅ 已完成 | `https://github.com/IoTSharp/Couplet` |
 | 产品名与职责边界 | ✅ 已完成 | `README.md`、ADR 0001 |
-| `Couplet -> SonnetDB.Core` 单向依赖决策与合同 | ✅ 基线已冻结 | `docs/architecture.md`、ADR 0001；实际 package/capability 接线属于 CPL-007 |
+| `Couplet -> SonnetDB Server` 单向依赖决策与合同 | ✅ 边界已冻结 | `docs/architecture.md`、ADR 0001、ADR 0005；C1 store 的远程切换仍属于后续实现 |
 | C0-C4 路线、阻塞关系与退出门禁 | ✅ 已完成 | 本文、`docs/quality-gates.md` |
 | 原生属性图无旁路决策 | ✅ 已完成 | ADR 0002、`docs/capability-gaps.md` |
 | 性能缺口优先回收决策 | ✅ 已完成 | ADR 0003、`docs/quality-gates.md` |

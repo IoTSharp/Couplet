@@ -1,6 +1,6 @@
 # Couplet
 
-Couplet 是一个面向 Codex、Claude Code 等编码 Agent 的本地优先代码知识与上下文引擎。它把代码解析、增量索引、原生属性图、全文/向量混合检索和有预算的上下文组装连成一条可核验链路，并以嵌入式 `SonnetDB.Core` 作为唯一数据引擎。
+Couplet 是一个面向 Codex、Claude Code 等编码 Agent 的本地优先代码知识与上下文引擎。它把代码解析、增量索引、原生属性图、全文/向量混合检索和有预算的上下文组装连成一条可核验链路。GitCandy 生产集成通过独立 SonnetDB Server 连接，Couplet 不在 GitCandy 进程内启动嵌入式 `SonnetDB.Core` 数据库。
 
 > C0 基础与合同已于 2026-08-25 完成。C1 已实现工作区/Git 发现、filter-aware revision provenance、C#/TypeScript/JavaScript partial 适配器、增量规划和 SonnetDB Document/FullText staging。显式 `UseSonnetDbSource=true` 时，`index-stage` 已接入 generation 原子发布、cutoff cleanup 和真实子进程 commit 边界；daemon watcher 可持续 reconciliation，MCP 已接通 status、exact/fulltext、`symbol_get`。source store 以 database-root lease 保证单一 live owner，fulltext cursor 可在 orderly store reopen 后继续同一 retired revision，并对 terminal recovery fail closed。默认 package 查询、真实进程重启/跨进程 root/cursor 竞争、cursor hard-kill CAS、真实双客户端、Medium/Large 固定硬件与长稳门禁仍未完成。
 
@@ -9,7 +9,7 @@ Couplet 是一个面向 Codex、Claude Code 等编码 Agent 的本地优先代�
 - 索引库不设置固定的文件数、词项数、符号数或边数上限；实际容量由磁盘、内存和已公布的容量报告决定。
 - 单次工具调用仍受 `max_items`、`max_tokens`、`max_bytes`、deadline 和分页游标约束。任何截断都必须显式返回原因和续页游标。
 - 代码关系只写入 SonnetDB 原生属性图。禁止使用关系边表、应用层 BFS/DFS、第二套图存储或隐藏全量扫描补齐缺失能力。
-- Couplet 只依赖 SonnetDB，不允许 SonnetDB 反向依赖 Couplet：
+- Couplet 只通过远程协议依赖 SonnetDB Server，不允许 SonnetDB 反向依赖 Couplet：
 
 ```text
 Codex / Claude Code / other MCP clients
@@ -18,8 +18,10 @@ Codex / Claude Code / other MCP clients
                     |
                  Couplet
                     |
-              SonnetDB.Core
+             SonnetDB Server
 ```
+
+使用 `dotnet run --project src/Couplet.Cli -- sonnetdb-server-probe --connection "Data Source=sonnetdb+http://127.0.0.1:5080/couplet;Token=$env:SONNETDB_TOKEN"` 检查远程服务。当前 C1 `SonnetDbIndexGenerationStore` 仍是迁移期嵌入式实现，远程 Document/FullText/KV 存储切换和恢复证据尚未完成。GitCandy 不得把这个迁移期实现当作生产 server-backed Couplet。
 
 - 一旦真实仓库、执行计划或固定硬件报告暴露通用存储、图、全文、向量或混合检索缺口，该缺口必须回收到 SonnetDB 对应里程碑优先修复，并阻塞 Couplet 的相关发布阶段。
 
